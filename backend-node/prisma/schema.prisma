@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --------------------------------------------------
+// TABELA: Usuários (Users)
+// --------------------------------------------------
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  passwordHash  String?   
+  provider      String    @default("local") 
+  providerId    String?   @unique 
+  
+  role          String    @default("user") 
+  status        String    @default("pending") 
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relacionamentos atualizados
+  media         Media[]
+  comments      Comment[]
+}
+
+// --------------------------------------------------
+// TABELA: Mídias / Memórias (Substitui a antiga "Photos")
+// --------------------------------------------------
+model Media {
+  id            String    @id @default(uuid())
+  title         String?   // Ex: "Formatura do João"
+  description   String?   @db.Text // Texto maior contando a história
+  
+  // O coração do seu Organizador:
+  eventDate     DateTime  // A data REAL do acontecimento (definida pelo usuário no upload)
+  
+  // Controle de Arquivos
+  mediaType     String    // "image" ou "video" (O frontend usará isso para saber qual tag HTML renderizar)
+  mediaPath     String    // Ex: /data/media/images/foto1.jpg OU /data/media/videos/video1.mp4
+  
+  // Controle da Música (Trilha Sonora daquele momento)
+  musicPath     String?   
+  musicTitle    String?   
+  musicUrl      String?   
+  
+  createdAt     DateTime  @default(now()) // Data em que foi feito o upload no sistema
+
+  // Relacionamento: Quem postou
+  uploaderId    String
+  uploader      User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  
+  // Relacionamento: Comentários da mídia
+  comments      Comment[]
+}
+
+// --------------------------------------------------
+// TABELA: Comentários (Comments)
+// --------------------------------------------------
+model Comment {
+  id            String    @id @default(uuid())
+  content       String    @db.Text
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relacionamento: A qual mídia pertence
+  mediaId       String
+  media         Media     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  
+  // Relacionamento: Quem comentou
+  authorId      String
+  author        User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
