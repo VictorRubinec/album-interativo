@@ -1,0 +1,14 @@
+node_modules/
+.env
+dist/
+__pycache__/
+*.mp3
+*.mp4
+*.mkv
+*.jpg
+*.png
+data/
+
+todo.md
+
+study/

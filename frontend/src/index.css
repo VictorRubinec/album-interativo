@@ -1,0 +1,53 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F4F5FA;
+  font-family: "Poppins", sans-serif;
+}
+
+/* O container do livro */
+.flipbook {
+  width: 1000px;
+  height: 600px;
+  margin: 0 auto;
+}
+
+/* Capa Dura (Roxo do nosso tema) */
+.flipbook .hard {
+  background: #7E57C2 !important;
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Páginas de Papel (Brancas) */
+.flipbook .page, .flipbook > div {
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid rgba(0, 0, 0, 0.11);
+  padding: 20px;
+}
+
+/* Ajuste das imagens na página */
+.flipbook .page img {
+  width: 70%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.flipbook .page small {
+  font-size: 14px;
+  color: #7F8C8D;
+  font-style: italic;
+  text-align: center;
+}
