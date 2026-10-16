@@ -36,35 +36,38 @@ const App = () => {
   return (
     <Box 
       sx={{ 
-        padding: '25px', // O seu novo padding
+        padding: '25px', 
         backgroundColor: '#E9ECEF', 
         minHeight: '100vh', 
+        maxWidth: '100vw', // 1. Trava a largura máxima no tamanho do monitor
         display: 'flex', 
         justifyContent: 'center', 
-        alignItems: 'center' 
+        alignItems: 'center',
+        overflow: 'hidden', // 2. A GUILHOTINA: Corta o quadrado invisível do turn.js
+        boxSizing: 'border-box'
       }}
     >
       
       <Flipbook>
         
         {/* Folha 1 (Página 1 - Esquerda) */}
-        <MemoryPage isLeftPage={true} pageNumber={1}>
+        <MemoryPage isLeftPage={false} pageNumber={1}>
           <MemoryItem memory={mockMemory1} textPosition="right" />
           <MemoryItem memory={mockMemory1} textPosition="left" />
         </MemoryPage>
 
         {/* Folha 1 (Página 2 - Direita) */}
-        <MemoryPage isLeftPage={false} pageNumber={2}>
+        <MemoryPage isLeftPage={true} pageNumber={2}>
           <MemoryItem memory={mockMemory2} textPosition="left" />
         </MemoryPage>
 
         {/* Folha 2 (Página 3 - Esquerda) -> Ao clicar na página 2, ele vira para esta! */}
-        <MemoryPage isLeftPage={true} pageNumber={3}>
+        <MemoryPage isLeftPage={false} pageNumber={3}>
           <MemoryItem memory={mockMemory3} textPosition="right" />
         </MemoryPage>
 
         {/* Folha 2 (Página 4 - Direita) -> Em branco só para fechar o par */}
-        <MemoryPage isLeftPage={false} pageNumber={4}>
+        <MemoryPage isLeftPage={true} pageNumber={4}>
            {/* Deixei vazio propositalmente para simular o fim do álbum */}
         </MemoryPage>
 

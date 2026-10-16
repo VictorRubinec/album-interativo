@@ -1,76 +1,136 @@
-import React, { useEffect, useRef } from 'react';
-import { Box, Typography } from '@mui/material';
+import React, { useEffect, useRef } from 'react'
+import { Box, Typography } from '@mui/material'
 
 const Flipbook = ({ children }) => {
-  const bookRef = useRef(null);
+  const bookRef = useRef(null)
 
   useEffect(() => {
-    // 1. Tenta encontrar as bibliotecas na janela do navegador
-    const $ = window.$; 
+    const $ = window.$
+    if (!$ || !$.fn.turn) return
 
-    if (!$ || typeof $.fn.turn === 'undefined') {
-      console.error("ALERTA VERMELHO: jQuery ou turn.js não foram encontrados pelo React.");
-      alert("Falta carregar o jQuery ou o turn.js no index.html!");
-      return;
-    }
+    const $book = $(bookRef.current)
 
-    const $book = $(bookRef.current);
-
-    // 2. Espera 400ms para garantir que o Material UI já desenhou tudo
     const timer = setTimeout(() => {
-      
-      // Se já houver um livro, destrói para não duplicar (efeito do React Strict Mode)
-      if ($book.turn('is')) {
-        $book.turn('destroy');
-      }
+      if ($book.turn('is')) $book.turn('destroy')
 
-      // 3. Inicializa a mágica
       $book.turn({
-        width: 1200, 
-        height: 650, 
-        elevation: 50,
+        width: 1200,
+        height: 750,
+        elevation: 0, // Reduzimos a elevação para a folha não "subir" tanto
         gradients: true,
         autoCenter: true,
+        acceleration: false, // DESLIGAMOS a aceleração de hardware
         display: 'double'
       });
-      
-      console.log("Livro montado com sucesso!");
+    }, 300)
 
-    }, 400); 
+    // FUNÇÃO DAS SETAS DO TECLADO
+    const handleKeyDown = e => {
+      if (e.key === 'ArrowLeft') {
+        $book.turn('previous') // Volta a página
+      } else if (e.key === 'ArrowRight') {
+        $book.turn('next') // Avança a página
+      }
+    }
+
+    // Ativa o escutador do teclado
+    window.addEventListener('keydown', handleKeyDown)
 
     return () => {
-      clearTimeout(timer);
-    };
-  }, [children]);
+      clearTimeout(timer)
+      // Remove o escutador quando o componente desmontar (boas práticas)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [children])
 
   return (
-    <Box sx={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)', borderRadius: '4px' }}>
-      
-      {/* Container principal que o turn.js vai usar */}
+    <Box
+      sx={{
+        backgroundColor: '#7E57C2',
+        display: 'inline-block',
+        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
+        borderRadius: '4px'
+      }}
+    >
       <div ref={bookRef}>
-        
-        {/* Capa da Frente */}
-        <div className="hard" style={{ backgroundColor: '#7E57C2', width: '600px', height: '650px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: 'white' }}>
-          <Typography variant="h3" fontWeight="bold" fontFamily="serif">Nosso Álbum</Typography>
+        <div
+          className='hard'
+          style={{
+            backgroundColor: '#7E57C2',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            color: 'white'
+          }}
+        >
+          <Typography variant='h3' fontWeight='bold' fontFamily='serif'>
+            Nosso Álbum
+          </Typography>
         </div>
-        
-        {/* Verso da Capa da Frente */}
-        <div className="hard" style={{ backgroundColor: '#FFFDF8', width: '600px', height: '650px' }}></div>
 
-        {/* As suas MemoryPages entram aqui */}
+        <div
+          className='hard'
+          style={{
+            backgroundColor: '#7E57C2',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}
+        >
+          <Box
+            sx={{
+              border: '2px dashed #7E57C2',
+              borderRadius: '10px',
+              padding: '40px',
+              backgroundColor: '#F4EBFA',
+              textAlign: 'center',
+              width: '70%',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.05)'
+            }}
+          >
+            <Typography
+              variant='h6'
+              fontFamily='serif'
+              color='primary.main'
+              gutterBottom
+            >
+              Este álbum é dedicado a
+            </Typography>
+            <Typography
+              variant='h3'
+              fontFamily="'Caveat', cursive"
+              color='text.primary'
+              sx={{ mt: 2 }}
+            >
+              Nossas Memórias
+            </Typography>
+          </Box>
+        </div>
+
+        {/* As páginas com os MemoryItems entram aqui */}
         {children}
 
-        {/* Verso da Capa de Trás */}
-        <div className="hard" style={{ backgroundColor: '#FFFDF8', width: '600px', height: '650px' }}></div>
-        
-        {/* Capa de Trás */}
-        <div className="hard" style={{ backgroundColor: '#7E57C2', width: '600px', height: '650px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white' }}>
-          <Typography variant="h5" fontFamily="serif">Fim.</Typography>
-        </div>
+        <div className='hard' style={{ backgroundColor: '#7E57C2' }}></div>
 
+        <div
+          className='hard'
+          style={{
+            backgroundColor: '#7E57C2',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            color: 'white'
+          }}
+        >
+          <Typography variant='h5' fontFamily='serif'>
+            Fim.
+          </Typography>
+        </div>
       </div>
     </Box>
-  );
-};
+  )
+}
 
-export default Flipbook;
+export default Flipbook
